@@ -1,0 +1,163 @@
+import express from "express";
+import authMiddleware from "../middleware/auth-middleware.js";
+import { string, z } from 'zod';
+
+import { validateRequest } from "zod-express-middleware"
+import { taskSchema } from "../libs/validate-schema.js";
+import { addComment, addSubTask, archivedTask, createTask, deleteTask, getActivityByResourceId, getArchivedTask, getCommentsByTaskId, getMyTask, getTaskById, updateSubTask, updateTaskAssignees, updateTaskDescription, updateTaskPriority, updateTaskStatus, updateTaskTitle, watchTask } from "../controllers/task.js";
+
+
+const router = express.Router();
+
+router.get("/", (req, res) => {
+    res.send("this is working task route");
+})
+
+router.post("/:projectId/create-task",
+    authMiddleware, validateRequest({
+        params: z.object({
+            projectId: z.string(),
+        }),
+        body: taskSchema,
+    }),
+    createTask
+
+)
+
+router.post("/:taskId/add-subtask",
+    authMiddleware,
+    validateRequest({
+        params: z.object(
+            { taskId: z.string() }
+        ),
+        body: z.object({ title: z.string() })
+    }),
+    addSubTask
+)
+
+router.post("/:taskId/watch",
+    authMiddleware, validateRequest({
+        params: z.object({ taskId: z.string() }),
+    }),
+    watchTask
+);
+
+router.post("/:taskId/archived",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+
+    }),
+    archivedTask
+)
+    ;
+
+router.put("/:taskId/update-subtask/:subTaskId",
+    authMiddleware,
+    validateRequest(
+        {
+            params: z.object({
+                taskId: z.string(), subTaskId: z.string()
+            }),
+            body: z.object({ completed: z.boolean() }),
+        }
+    ),
+    updateSubTask
+)
+
+router.put("/:taskId/description",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+        body: z.object({ description: z.string() }),
+    }),
+    updateTaskDescription
+)
+
+
+
+router.put("/:taskId/assignees",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+        body: z.object({ assignees: z.array(z.string()) })
+    }),
+    updateTaskAssignees,
+)
+
+router.get("/my-tasks",
+    authMiddleware, getMyTask
+)
+router.get("/archived", authMiddleware, getArchivedTask)
+
+router.put("/:taskId/priority",
+    authMiddleware,
+
+    validateRequest({
+        params: z.object({ taskId: string() }),
+        body: z.object({ priority: z.string() })
+    }),
+    updateTaskPriority
+)
+
+router.get(
+    "/:taskId",
+    authMiddleware,
+    validateRequest({
+        params: z.object({
+            taskId: z.string(),
+        })
+    }),
+    getTaskById
+)
+router.put("/:taskId/title",
+
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+        body: z.object({ title: z.string() }),
+    }),
+    updateTaskTitle
+);
+router.put("/:taskId/status",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+        body: z.object({ status: z.string() }),
+    }),
+    updateTaskStatus
+
+)
+router.delete("/:taskId",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() })
+    }),
+    deleteTask
+)
+
+router.get("/:taskId/comments",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() })
+    }),
+    getCommentsByTaskId
+)
+router.post("/:taskId/add-comment",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ taskId: z.string() }),
+        body: z.object({ text: z.string() }),
+    }),
+    addComment
+
+
+)
+router.get("/:resourceId/activity",
+    authMiddleware,
+    validateRequest({
+        params: z.object({ resourceId: z.string() })
+    }),
+    getActivityByResourceId
+)
+export default router;
