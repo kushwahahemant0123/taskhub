@@ -59,7 +59,7 @@ const SignIn = () => {
                 </CardHeader>
                 <CardContent>
                     <Form {...form} >
-                        <form method='post' onSubmit={form.handleSubmit(handleOnSubmit)}
+                        <form onSubmit={form.handleSubmit(handleOnSubmit)}
                             className='space-y-6'>
                             <FormField control={form.control}
                                 name="email"
